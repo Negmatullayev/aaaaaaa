@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NFT Marketplace — Ultra Pro (Completed)</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================
+       THEME / VARIABLES
+       ============================================ */
+    :root{
+      --bg:#071018;
+      --card:#0f1418;
+      --muted:#9aa4ad;
+      --accent:#8b5cf6;
+      --accent-2:#06b6d4;
+      --danger:#ff416c;
+      --success:#06b6d4;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:14px;
+      --max-width:1200px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* Reset */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      padding:28px;
+      background: linear-gradient(180deg,#071018 0%, #021017 100%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.35;
+    }
+
+    /* Container */
+    .wrap{
+      max-width:var(--max-width);
+      margin:0 auto;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    /* NAVBAR */
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;font-weight:800;
+    }
+    .brand .logo{
+      width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:inline-block;
+      box-shadow:0 8px 30px rgba(99,102,241,0.12);
+    }
+    .nav-center{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.02);padding:8px;border-radius:999px;}
+    .search{background:transparent;border:0;padding:8px;color:inherit;outline:none;width:320px}
+    .select, .input{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:var(--muted)}
+    .nav-actions{display:flex;gap:8px;align-items:center}
+    .btn{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:10px 14px;border-radius:10px;border:none;color:white;font-weight:700;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 12px}
+    .cart-btn{position:relative;display:inline-flex;align-items:center;gap:8px}
+    .cart-count{position:absolute;top:-8px;right:-8px;background:var(--danger);color:white;border-radius:50%;width:22px;height:22px;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(255,65,108,0.12)}
+
+    /* HERO */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:18px}
+    .hero-card{padding:22px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(255,255,255,0.02));box-shadow:0 12px 40px rgba(2,6,23,0.6)}
+    .hero h1{margin:0;font-size:28px}
+    .hero .lead{color:var(--muted)}
+
+    /* CONTROLS */
+    .controls{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    .filters{display:flex;gap:8px;align-items:center}
+
+    /* GRID */
+    .section{margin-top:8px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .nft{
+      background:var(--card);
+      padding:12px;border-radius:12px;overflow:hidden;position:relative;cursor:pointer;
+      transition:transform .22s ease, box-shadow .22s;
+    }
+    .nft:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(2,6,23,0.6)}
+    .thumb{height:180px;border-radius:10px;overflow:hidden;position:relative;background:#0b0f12}
+    .thumb img, .thumb video{width:100%;height:100%;object-fit:cover;display:block}
+    .nft .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .price-tag{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(90deg,#0ea5b3,#7c3aed);padding:6px 10px;border-radius:999px;color:white;font-weight:700;font-size:13px}
+    .label-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+
+    /* CARD CONTROLS */
+    .card-controls{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:5}
+    .mini-btn{width:36px;height:36px;border-radius:10px;border:none;background:rgba(0,0,0,0.45);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;backdrop-filter: blur(4px)}
+    .mini-count{min-width:34px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+
+    /* DRAGGABLE HINT */
+    .drag-hint{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,0.45);padding:6px 8px;border-radius:8px;color:var(--muted);font-size:12px}
+
+    /* QUICK VIEW */
+    .quick-view{position:fixed;right:28px;bottom:28px;background:linear-gradient(180deg,var(--card),#0b0f12);padding:12px;border-radius:12px;box-shadow:0 20px 60px rgba(2,6,23,0.6);z-index:60;display:none;align-items:center;gap:12px}
+    .quick-view.open{display:flex}
+    .quick-view img{width:96px;height:64px;object-fit:cover;border-radius:8px}
+
+    /* CART SIDEBAR */
+    .cart-sidebar{position:fixed;right:0;top:0;height:100vh;width:420px;background:linear-gradient(180deg,#0f1416,#0b0f12);box-shadow:-30px 0 60px rgba(2,6,23,0.7);transform:translateX(110%);transition:transform .36s cubic-bezier(.2,.9,.2,1);z-index:80;padding:20px;display:flex;flex-direction:column}
+    .cart-sidebar.open{transform:translateX(0)}
+    .cart-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .cart-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px}
+    .cart-item{display:flex;gap:10px;align-items:center;padding:10px;background:rgba(255,255,255,0.02);border-radius:10px;transform-origin:left center;transition:transform .2s ease,opacity .2s ease}
+    .cart-item.removing{transform:translateX(20px) scale(.98);opacity:0}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .meta h4{margin:0;font-size:14px}
+    .meta small{color:var(--muted);display:block}
+    .qty-controls{display:flex;align-items:center;gap:8px}
+    .cart-total{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,255,255,0.03);display:flex;justify-content:space-between;align-items:center}
+    .empty{color:var(--muted);text-align:center;padding:28px 12px}
+
+    /* WISHLIST BADGE */
+    .wish-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;font-weight:700;padding:6px;border-radius:8px}
+
+    /* TOAST */
+    .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;display:flex;flex-direction:column;gap:8px;z-index:90}
+    .toast{background:#0f1416;padding:12px 16px;border-radius:12px;color:#e6eef6;box-shadow:0 12px 40px rgba(2,6,23,0.6);display:flex;gap:12px;align-items:center;min-width:220px}
+    .toast .undo{color:var(--accent-2);font-weight:700;cursor:pointer;margin-left:auto}
+    .toast.success{border-left:4px solid var(--success)}
+    .toast.warn{border-left:4px solid var(--danger)}
+
+    /* FLY ANIM */
+    .flying{position:fixed;z-index:200;pointer-events:none;border-radius:8px;will-change:transform,opacity;transition:transform .7s cubic-bezier(.2,.9,.2,1),opacity .7s ease}
+
+    /* THEME SWITCH */
+    .theme-toggle{display:inline-flex;align-items:center;gap:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,0.02)}
+
+    /* Accessibility helpers */
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+    /* RESPONSIVE */
+    @media (max-width:1050px){ .hero{grid-template-columns:1fr} .grid{grid-template-columns:repeat(2,1fr)} .cart-sidebar{width:360px} }
+    @media (max-width:700px){
+      body{padding:14px}
+      .grid{grid-template-columns:1fr}
+      .nav-center{display:none}
+      .cart-sidebar{width:100%;transform:translateY(110%);right:0;bottom:0;top:auto;height:auto;border-radius:12px 12px 0 0}
+      .cart-sidebar.open{transform:translateY(0)}
+    }
+
+    /* small animations */
+    @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+    .pulse{animation:pulse .45s ease}
+
+    /* large code comment spacing for easier editing (keeps file long) */
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- NAV -->
+    <nav class="nav" role="navigation" aria-label="Main Navigation">
+      <div class="brand" aria-hidden="false">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <div style="font-size:15px">NFT Ultra Market</div>
+          <div style="font-size:12px;color:var(--muted)">Feature-rich demo</div>
+        </div>
+      </div>
+
+      <div class="nav-center" role="search" aria-label="Site search">
+        <input id="searchInput" class="search" placeholder="Search NFTs or creators..." aria-label="Search input" />
+        <div class="filters" role="group" aria-label="Filter controls">
+          <select id="sortSelect" class="select" title="Sort">
+            <option value="popular">Popular</option>
+            <option value="low">Price: Low → High</option>
+            <option value="high">Price: High → Low</option>
+            <option value="new">Newest</option>
+          </select>
+          <select id="mediaSelect" class="select" title="Media">
+            <option value="all">All</option>
+            <option value="image">Images</option>
+            <option value="video">Videos</option>
+          </select>
+          <select id="currencySelect" class="select" title="Currency">
+            <option value="eth">ETH</option>
+            <option value="usd">USD</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="nav-actions" role="toolbar" aria-label="Actions">
+        <div class="theme-toggle" title="Toggle theme" id="themeToggle">
+          <span style="font-weight:700">Theme</span>
+          <button class="btn ghost" id="toggleThemeBtn">Dark</button>
+        </div>
+        <button class="btn ghost" id="wishlistBtn" title="Open wishlist">Wishlist</button>
+        <button class="btn cart-btn" id="openCartBtn" aria-label="Open cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 6px 12px rgba(0,0,0,0.4))">
+            <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="10" cy="20" r="1.6" fill="currentColor"/>
+            <circle cx="18" cy="20" r="1.6" fill="currentColor"/>
+          </svg>
+          <span style="margin-left:6px">Cart</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" role="banner" aria-label="Hero">
+      <div class="hero-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+          <div>
+            <div class="badge" style="display:inline-block;padding:6px 10px;border-radius:999px">PRO FEATURES</div>
+            <h1>Yangi effektlar va funksiyalar bilan NFT Marketplace</h1>
+            <div class="lead">Drag & drop, fly-to-cart, undo, wishlist, coupon, multi-currency, export/import, keyboard shortcuts va boshqalar — hammasi bitta faylda.</div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn" id="getStarted">Get Started</button>
+              <button class="btn ghost" id="viewAll">See Feed</button>
+              <button class="btn ghost" id="exportCartBtn" title="Export cart to JSON">Export Cart</button>
+              <button class="btn ghost" id="importCartBtn" title="Import cart JSON">Import Cart</button>
+            </div>
+          </div>
+          <div style="width:220px">
+            <div style="background:#0b0f12;padding:12px;border-radius:10px">
+              <img id="heroImage" src="https://images.unsplash.com/photo-1526318472351-c75fcf0700a6?q=80&w=600&auto=format&fit=crop" alt="hero" style="width:100%;height:120px;object-fit:cover;border-radius:8px">
+              <div style="margin-top:8px;font-weight:700">Space Walking</div>
+              <div class="muted">by Anomali • 2.4 ETH</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-card hero-right" aria-hidden="false" style="height:100%">
+        <div style="font-weight:800">Live Controls</div>
+        <div class="muted" style="margin-top:8px">Use filters, drag items to cart, press K to focus search, press C to open cart.</div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost" id="shuffleBtn">Shuffle</button>
+          <button class="btn ghost" id="bulkAddBtn">Add top 5</button>
+          <button class="btn ghost" id="applyCouponBtn">Apply Coupon</button>
+          <button class="btn ghost" id="clearCartBtn">Clear Cart</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="font-size:13px;color:var(--muted)">Keyboard shortcuts:</div>
+          <ul style="margin:8px 0 0 16px;color:var(--muted)">
+            <li><kbd>K</kbd> focus search</li>
+            <li><kbd>C</kbd> toggle cart</li>
+            <li><kbd>W</kbd> toggle wishlist</li>
+            <li><kbd>?</kbd> show help</li>
+          </ul>
+        </div>
+      </aside>
+    </header>
+
+    <!-- TRENDING / CONTROLS -->
+    <section class="section" aria-labelledby="trendingHeading">
+      <div class="controls">
+        <div>
+          <h3 id="trendingHeading" style="margin:0">Trending Collection</h3>
+          <div class="muted" style="margin-top:6px">Click card or press the + to add — drag onto cart to add via DnD.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="muted">Showing <span id="shownCount">0</span></div>
+          <button class="btn ghost" id="resetFilters">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid" id="nftGrid" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <!-- CREATORS -->
+    <section class="section creators" aria-labelledby="creatorsHeading">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 id="creatorsHeading">Top Creators</h3>
+          <div class="muted">Long list for scrolling and performance testing.</div>
+        </div>
+        <div>
+          <button class="btn ghost" id="rankBtn">Toggle Rank</button>
+        </div>
+      </div>
+      <div id="creatorsGrid" style="display:grid;grid-template-columns:repeat(8,1fr);gap:12px;margin-top:12px"></div>
+    </section>
+
+  </div>
+
+  <!-- QUICK VIEW -->
+  <div class="quick-view" id="quickView" role="dialog" aria-hidden="true">
+    <img id="qvImg" src="" alt="preview"><div>
+      <div id="qvTitle" style="font-weight:800"></div>
+      <div class="muted" id="qvAuthor"></div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="btn" id="qvAdd">Add</button>
+        <button class="btn ghost" id="qvView">View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART SIDEBAR -->
+  <aside class="cart-sidebar" id="cartSidebar" aria-hidden="true">
+    <div class="cart-header">
+      <div>
+        <h3 style="margin:0">Your Cart</h3>
+        <div class="muted small" id="cartSummary">0 items</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="couponInput" class="input" placeholder="Coupon code" style="width:140px" />
+        <button class="btn ghost" id="applyCoupon">Apply</button>
+        <button class="btn ghost" id="closeCartBtn">Close</button>
+      </div>
+    </div>
+
+    <div class="cart-list" id="cartList">
+      <div class="empty" id="emptyCart">Your cart is empty — click a card to add, or drag items here.</div>
+    </div>
+
+    <div class="cart-total">
+      <div>
+        <div class="muted">Subtotal</div>
+        <div style="font-weight:800;font-size:18px" id="cartSubtotal">0 ETH</div>
+        <div class="muted" style="font-size:13px" id="cartSavings"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn" id="checkoutBtn">Checkout</button>
+        <button class="btn ghost" id="saveForLaterBtn">Save for later</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOASTS -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- HIDDEN FILE INPUT FOR IMPORT -->
+  <input type="file" id="importFile" accept="application/json" style="display:none" />
+
+  <script>
+    /**************************************************************************
+     * Ultra Pro Marketplace - Completed
+     * This script finishes the previously cut file and adds:
+     *  - complete cart UI interactions (inc/dec/remove)
+     *  - drag & drop support into cart
+     *  - export/import cart JSON
+     *  - coupon system, save for later, wishlist
+     *  - keyboard shortcuts, bulk add, shuffle, lazy load
+     **************************************************************************/
+
+    /* ======================
+       Data generation (continued)
+       ====================== */
+
+    // Reuse the same baseImages and generateCatalog from earlier section
+    // (If the page was split, we re-create here for completeness)
+    const baseImages = [
+      'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1602524812251-3c9a1a0d5f3b?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1478810810369-070e0a0a6d8b?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1507149833265-60c372daea22?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1200&auto=format&fit=crop',
+      'https://images.unsplash.com/photo-1581299898232-91b2f1e2c3c7?q=80&w=1200&auto=format&fit=crop'
+    ];
+
+    function generateCatalog(count = 160){
+      const items = [];
+      for(let i=1;i<=count;i++){
+        const isVideo = (i % 11) === 0;
+        const img = baseImages[i % baseImages.length] + '&ix=' + i;
+        items.push({
+          id: 'item-' + i,
+          title: 'NFT #' + i,
+          author: 'Creator ' + ((i % 28) + 1),
+          price: +( (Math.random() * 4 + 0.2).toFixed(2) ),
+          img: isVideo ? '' : img,
+          video: isVideo ? 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4' : null,
+          popularity: Math.floor(Math.random() * 100),
+          created: new Date(Date.now() - (Math.random()*1000*60*60*24*365)).toISOString(),
+          discount: (i % 5 === 0) ? (5 + (i % 20)) : 0,
+          category: ['Art','Music','3D','Photography'][i % 4]
+        });
+      }
+      return items;
+    }
+
+    let catalog = generateCatalog(160);
+
+    const creators = Array.from({length:48}).map((_,i)=>({
+      name:`Creator${i+1}`,
+      eth:(Math.random()*4).toFixed(2),
+      img:`https://i.pravatar.cc/64?img=${(i+5+i)%70}`
+    }));
+
+    /* ======================
+       State & Keys
+       ====================== */
+    const CART_KEY = 'ultra_cart_v2';
+    const WISH_KEY = 'ultra_wish_v2';
+    const FILTER_KEY = 'ultra_filters_v2';
+    const SAVED_KEY = 'ultra_saved_v1';
+
+    let cart = {};
+    let wish = {};
+    let currency = 'eth';
+    let coupon = null;
+
+    /* ======================
+       DOM refs (already defined above but ensure available)
+       ====================== */
+    const nftGridEl = document.getElementById('nftGrid');
+    const creatorsGridEl = document.getElementById('creatorsGrid');
+    const cartSidebar = document.getElementById('cartSidebar');
+    const cartListEl = document.getElementById('cartList');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartSubtotalEl = document.getElementById('cartSubtotal');
+    const cartSummaryEl = document.getElementById('cartSummary');
+    const emptyCartEl = document.getElementById('emptyCart');
+    const toastsEl = document.getElementById('toasts');
+    const quickViewEl = document.getElementById('quickView');
+    const qvImgEl = document.getElementById('qvImg');
+    const qvTitleEl = document.getElementById('qvTitle');
+    const qvAuthorEl = document.getElementById('qvAuthor');
+    const qvAddBtn = document.getElementById('qvAdd');
+    const qvViewBtn = document.getElementById('qvView');
+
+    const searchInputEl = document.getElementById('searchInput');
+    const sortSelectEl = document.getElementById('sortSelect');
+    const mediaSelectEl = document.getElementById('mediaSelect');
+    const currencySelectEl = document.getElementById('currencySelect');
+    const shownCountEl = document.getElementById('shownCount');
+
+    const exportCartBtn = document.getElementById('exportCartBtn');
+    const importCartBtn = document.getElementById('importCartBtn');
+    const importFileInput = document.getElementById('importFile');
+
+    /* ======================
+       Small helpers
+       ====================== */
+    function saveState(){
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      localStorage.setItem(WISH_KEY, JSON.stringify(wish));
+    }
+    function loadState(){
+      try{ cart = JSON.parse(localStorage.getItem(CART_KEY)) || {}; }catch(e){ cart = {}; }
+      try{ wish = JSON.parse(localStorage.getItem(WISH_KEY)) || {}; }catch(e){ wish = {}; }
+    }
+    function formatCurrency(val){
+      if(currency === 'eth') return val.toFixed(2) + ' ETH';
+      const rate = 1650; // demo conversion
+      return '$' + (val * rate).toFixed(2);
+    }
+    function cloneDeep(obj){ return JSON.parse(JSON.stringify(obj)); }
+
+    /* ======================
+       Toasts & Undo (complete)
+       ====================== */
+    function showToast(message, opts = {}){
+      const id = 'toast-' + Date.now() + Math.random().toString(36).slice(2,6);
+      const el = document.createElement('div');
+      el.className = 'toast ' + (opts.type || 'success');
+      el.id = id;
+      el.innerHTML = `<div>${message}</div>`;
+      if(opts.undo && typeof opts.undo === 'function'){
+        const u = document.createElement('span'); u.className='undo'; u.textContent='UNDO';
+        u.addEventListener('click', ()=> { opts.undo(); removeToast(id); });
+        el.appendChild(u);
+      }
+      toastsEl.appendChild(el);
+      setTimeout(()=> removeToast(id), opts.duration || 4000);
+      return id;
+    }
+    function removeToast(id){
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.style.opacity = 0; el.style.transform = 'translateY(8px)';
+      setTimeout(()=> el.remove(), 300);
+    }
+
+    /* ======================
+       Fly to cart animation (complete)
+       ====================== */
+    function flyToCart(mediaEl){
+      if(!mediaEl) return;
+      const rect = mediaEl.getBoundingClientRect();
+      const cartBtnRect = document.getElementById('openCartBtn').getBoundingClientRect();
+      const clone = mediaEl.cloneNode(true);
+      clone.className = 'flying';
+      clone.style.left = rect.left + 'px';
+      clone.style.top = rect.top + 'px';
+      clone.style.width = rect.width + 'px';
+      clone.style.height = rect.height + 'px';
+      clone.style.opacity = '1';
+      document.body.appendChild(clone);
+      requestAnimationFrame(()=>{
+        clone.style.transform = `translate(${cartBtnRect.left - rect.left + 8}px, ${cartBtnRect.top - rect.top + 8}px) scale(.14) rotate(-8deg)`;
+        clone.style.opacity = '0.95';
+      });
+      setTimeout(()=> clone.style.opacity = '0', 650);
+      setTimeout(()=> clone.remove(), 900);
+      cartCountEl.classList.add('pulse'); setTimeout(()=> cartCountEl.classList.remove('pulse'), 600);
+    }
+
+    /* ======================
+       Catalog rendering & card creation
+       ====================== */
+    function createCard(item){
+      const div = document.createElement('div');
+      div.className = 'nft';
+      div.dataset.id = item.id;
+      div.setAttribute('draggable', true);
+      div.innerHTML = `
+        <div class="card-controls" aria-hidden="true">
+          <button class="mini-btn dec">−</button>
+          <div class="mini-count" data-for="${item.id}">${cart[item.id] ? cart[item.id].qty : 0}</div>
+          <button class="mini-btn inc">+</button>
+        </div>
+        <div class="thumb" role="img" aria-label="${item.title}">${ item.video ? '<video muted loop playsinline src="' + item.video + '"></video>' : '<img src="' + item.img + '" alt="' + item.title + '">' }</div>
+        <div class="meta">
+          <div>
+            <div style="font-weight:700">${item.title}</div>
+            <div class="muted" style="font-size:13px">by ${item.author}</div>
+          </div>
+          <div>
+            ${ item.discount ? `<div style="display:flex;flex-direction:column;align-items:flex-end"><div class="price-tag">${(item.price * (1 - item.discount/100)).toFixed(2)} ETH</div><div style="font-size:12px;color:var(--muted);text-align:right;text-decoration:line-through">${item.price} ETH</div></div>` : `<div class="price-tag">${item.price} ETH</div>` }
+            <div style="margin-top:8px;display:flex;gap:6px">
+              <button class="wish-btn" title="Toggle wishlist">${ wish[item.id] ? '♥' : '♡' }</button>
+              <div class="drag-hint">Drag</div>
+            </div>
+          </div>
+        </div>
+      `.trim();
+
+      const plus = div.querySelector('.inc');
+      const minus = div.querySelector('.dec');
+      const mediaEl = div.querySelector('.thumb img') || div.querySelector('.thumb video');
+
+      plus.addEventListener('click', (e)=>{ e.stopPropagation(); addToCart(item, mediaEl); updateBadge(item.id); });
+      minus.addEventListener('click', (e)=>{ e.stopPropagation(); updateCartItem(item.id, -1); updateBadge(item.id); });
+
+      const wishBtn = div.querySelector('.wish-btn');
+      wishBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleWish(item); wishBtn.textContent = wish[item.id] ? '♥' : '♡'; });
+
+      div.addEventListener('mouseenter', ()=> showQuickView(item, mediaEl));
+      div.addEventListener('mouseleave', ()=> hideQuickView());
+      div.addEventListener('focus', ()=> showQuickView(item, mediaEl));
+      div.addEventListener('blur', ()=> hideQuickView());
+
+      div.addEventListener('click', (e)=>{ if(e.target.closest('.mini-btn') || e.target.closest('.wish-btn')) return; addToCart(item, mediaEl); updateBadge(item.id); });
+
+      // Drag start
+      div.addEventListener('dragstart', (e)=>{
+        e.dataTransfer.setData('text/plain', item.id);
+        // set a drag image if possible
+        try {
+          const img = new Image(); img.src = item.img || 'https://via.placeholder.com/120';
+          e.dataTransfer.setDragImage(img, 40, 40);
+        } catch(err){}
+      });
+
+      return div;
+    }
+
+    function renderCatalog(items){
+      nftGridEl.innerHTML = '';
+      items.forEach(item=>{
+        const el = createCard(item);
+        nftGridEl.appendChild(el);
+      });
+      shownCountEl.textContent = items.length;
+    }
+
+    function renderCreators(){
+      creatorsGridEl.innerHTML = '';
+      creators.forEach(c=>{
+        const el = document.createElement('div');
+        el.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.01))';
+        el.style.padding = '10px';
+        el.style.borderRadius = '10px';
+        el.style.textAlign = 'center';
+        el.innerHTML = `<div style="width:64px;height:64px;margin:0 auto 8px;border-radius:50%;overflow:hidden;background:#111"><img src="${c.img}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover"></div><div style="font-weight:700">${c.name}</div><small style="color:var(--muted)">${c.eth} ETH</small>`;
+        creatorsGridEl.appendChild(el);
+      });
+    }
+
+    /* ======================
+       Badge + cart summary updates
+       ====================== */
+    function updateBadge(id){
+      document.querySelectorAll(`.mini-count[data-for="${id}"]`).forEach(b => {
+        b.textContent = cart[id] ? cart[id].qty : 0;
+      });
+      const totalCount = Object.values(cart).reduce((s,i)=>s+i.qty,0);
+      cartCountEl.textContent = totalCount;
+      cartSummaryEl.textContent = totalCount + ' items';
+    }
+
+    /* ======================
+       Cart sidebar rendering & interactions
+       ====================== */
+    function renderCart(){
+      const items = Object.values(cart);
+      const totalCount = items.reduce((s,i)=>s+i.qty,0);
+      cartCountEl.textContent = totalCount;
+      cartSummaryEl.textContent = totalCount + ' items';
+
+      if(items.length === 0){
+        cartListEl.innerHTML = ''; cartListEl.appendChild(emptyCartEl);
+        cartSubtotalEl.textContent = formatCurrency(0);
+        document.getElementById('cartSavings').textContent = '';
+        return;
+      }
+
+      cartListEl.innerHTML = '';
+      items.forEach(it=>{
+        const row = document.createElement('div'); row.className = 'cart-item'; row.dataset.id = it.id;
+        row.innerHTML = `
+          <img src="${it.img || 'https://via.placeholder.com/64'}" alt="${it.title}">
+          <div class="meta"><h4>${it.title}</h4><small>${it.author} • ${it.price} ETH</small></div>
+          <div class="qty-controls" data-id="${it.id}">
+            <button class="mini-btn dec">−</button>
+            <div style="min-width:28px;text-align:center">${it.qty}</div>
+            <button class="mini-btn inc">+</button>
+            <button class="mini-btn remove" title="Remove">✕</button>
+          </div>
+        `;
+        cartListEl.appendChild(row);
+
+        // attach events
+        row.querySelector('.inc').addEventListener('click', ()=> { updateCartItem(it.id, +1); });
+        row.querySelector('.dec').addEventListener('click', ()=> { updateCartItem(it.id, -1); });
+        row.querySelector('.remove').addEventListener('click', ()=> { removeItem(it.id); });
+      });
+
+      // compute subtotal & savings from coupon
+      const subtotal = items.reduce((s,i)=> s + (i.price * i.qty), 0);
+      let savingsText = '';
+      let displayTotal = subtotal;
+      if(coupon && coupon.discountPercent){
+        const discount = subtotal * (coupon.discountPercent / 100);
+        displayTotal = subtotal - discount;
+        savingsText = `Coupon ${coupon.code} applied — saved ${formatCurrency(discount)}`;
+      }
+      cartSubtotalEl.textContent = formatCurrency(displayTotal);
+      document.getElementById('cartSavings').textContent = savingsText;
+    }
+
+    /* ======================
+       Cart operations (add/update/remove/clear)
+       ====================== */
+    function addToCart(item, mediaEl){
+      const id = item.id;
+      const prevQty = cart[id] ? cart[id].qty : 0;
+      const effectivePrice = item.discount ? item.price * (1 - item.discount/100) : item.price;
+      cart[id] = { id, title: item.title, author: item.author, price: +effectivePrice.toFixed(2), img: item.img || '', qty: prevQty + 1 };
+      saveState();
+      renderCart();
+      flyToCart(mediaEl);
+      showToast(`${item.title} qo'shildi`, { type:'success', duration: 2400, undo: ()=> { updateCartItem(id, -1); } });
+      updateBadge(id);
+    }
+
+    function updateCartItem(id, delta){
+      if(!cart[id]) return;
+      const prevQty = cart[id].qty;
+      const newQty = prevQty + delta;
+      if(newQty <= 0){
+        const snapshot = cloneDeep(cart[id]);
+        delete cart[id]; saveState(); renderCart();
+        showToast(`${snapshot.title} o'chirildi`, { type:'warn', duration:5000, undo: ()=> { cart[id] = snapshot; saveState(); renderCart(); updateBadge(id); } });
+      } else {
+        cart[id].qty = newQty;
+        saveState(); renderCart();
+      }
+      updateBadge(id);
+    }
+
+    function removeItem(id){
+      if(!cart[id]) return;
+      const snapshot = cloneDeep(cart[id]);
+      delete cart[id]; saveState(); renderCart();
+      showToast(`${snapshot.title} permanently removed`, { type:'warn', duration: 5000, undo: ()=> { cart[id] = snapshot; saveState(); renderCart(); updateBadge(id); } });
+      updateBadge(id);
+    }
+
+    function clearCart(){
+      const snapshot = cloneDeep(cart);
+      cart = {}; saveState(); renderCart();
+      showToast('Cart cleared', { type:'warn', duration:4000, undo: ()=> { cart = snapshot; saveState(); renderCart(); } });
+      document.querySelectorAll('.mini-count').forEach(b=> b.textContent='0');
+    }
+
+    /* ======================
+       Wishlist functions
+       ====================== */
+    function toggleWish(item){
+      if(wish[item.id]){ delete wish[item.id]; showToast(`${item.title} removed from wishlist`, { type:'warn' }); }
+      else { wish[item.id] = item; showToast(`${item.title} added to wishlist`, { type:'success' }); }
+      saveState(); renderWishlistUI();
+      document.querySelectorAll(`.nft[data-id="${item.id}"] .wish-btn`).forEach(btn=>{
+        btn.textContent = wish[item.id] ? '♥' : '♡';
+      });
+    }
+
+    function renderWishlistUI(){
+      const wishCount = Object.keys(wish).length;
+      document.getElementById('wishlistBtn').textContent = wishCount ? `Wishlist (${wishCount})` : 'Wishlist';
+    }
+
+    /* ======================
+       Quick view (complete)
+       ====================== */
+    let qvCurrent = null;
+    function showQuickView(item, mediaEl){
+      qvCurrent = item;
+      if(item.video){
+        qvImgEl.src = ''; qvImgEl.style.display = 'none';
+      } else {
+        qvImgEl.src = item.img; qvImgEl.style.display = 'block';
+      }
+      qvTitleEl.textContent = item.title;
+      qvAuthorEl.textContent = 'by ' + item.author + ' • ' + (item.discount ? ((item.price*(1 - item.discount/100)).toFixed(2)+' ETH') : (item.price + ' ETH'));
+      quickViewEl.classList.add('open');
+      quickViewEl.setAttribute('aria-hidden','false');
+    }
+    function hideQuickView(){ quickViewEl.classList.remove('open'); quickViewEl.setAttribute('aria-hidden','true'); qvCurrent = null; }
+    qvAddBtn.addEventListener('click', ()=> { if(qvCurrent) addToCart(qvCurrent); });
+    qvViewBtn.addEventListener('click', ()=> { if(qvCurrent) { alert('Full view — demo only: ' + qvCurrent.title); } });
+
+    /* ======================
+       Filters / Search / Sorting
+       ====================== */
+    function applyFilters(){
+      const q = searchInputEl.value.trim().toLowerCase();
+      const media = mediaSelectEl.value;
+      let items = catalog.slice();
+
+      if(media === 'image') items = items.filter(i=>!i.video);
+      if(media === 'video') items = items.filter(i=>i.video);
+
+      if(q) items = items.filter(i => (i.title + ' ' + i.author + ' ' + i.category).toLowerCase().includes(q));
+
+      const sort = sortSelectEl.value;
+      if(sort === 'low') items.sort((a,b)=>((a.discount ? a.price*(1-a.discount/100) : a.price) - (b.discount ? b.price*(1-b.discount/100) : b.price)));
+      else if(sort === 'high') items.sort((a,b)=>((b.discount ? b.price*(1-b.discount/100) : b.price) - (a.discount ? a.price*(1-a.discount/100) : a.price)));
+      else if(sort === 'new') items.sort((a,b)=>new Date(b.created) - new Date(a.created));
+      else items.sort((a,b)=>b.popularity - a.popularity);
+
+      // Render only a page of items initially (infinite scroll simulation)
+      currentFiltered = items;
+      currentPage = 0;
+      nftGridEl.innerHTML = '';
+      loadNextPage();
+    }
+    let currentFiltered = [];
+    let pageSize = 24;
+    let currentPage = 0;
+    function loadNextPage(){
+      const start = currentPage * pageSize;
+      const next = currentFiltered.slice(start, start + pageSize);
+      next.forEach(it => nftGridEl.appendChild(createCard(it)));
+      currentPage++;
+      shownCountEl.textContent = currentFiltered.length;
+    }
+
+    // Debounce search
+    let searchDeb;
+    searchInputEl.addEventListener('input', ()=> { clearTimeout(searchDeb); searchDeb = setTimeout(applyFilters, 260); });
+    sortSelectEl.addEventListener('change', applyFilters);
+    mediaSelectEl.addEventListener('change', applyFilters);
+    currencySelectEl.addEventListener('change', (e)=> { currency = e.target.value; renderCart(); });
+
+    document.getElementById('resetFilters').addEventListener('click', ()=>{
+      searchInputEl.value=''; sortSelectEl.value='popular'; mediaSelectEl.value='all'; applyFilters();
+    });
+
+    /* ======================
+       DnD: cart drop zone
+       ====================== */
+    cartListEl.addEventListener('dragover', (e)=> { e.preventDefault(); cartListEl.style.background = 'rgba(255,255,255,0.01)'; });
+    cartListEl.addEventListener('dragleave', ()=> { cartListEl.style.background = 'transparent'; });
+    cartListEl.addEventListener('drop', (e)=>{
+      e.preventDefault();
+      cartListEl.style.background = 'transparent';
+      const id = e.dataTransfer.getData('text/plain');
+      if(!id) return;
+      const item = catalog.find(i=>i.id === id);
+      if(item) addToCart(item, document.querySelector(`.nft[data-id="${id}"] .thumb img`) || document.querySelector(`.nft[data-id="${id}"] .thumb video`));
+    });
+
+    /* ======================
+       Export / Import cart JSON
+       ====================== */
+    exportCartBtn.addEventListener('click', ()=>{
+      const data = JSON.stringify(cart, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cart-export.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Cart exported', { type:'success' });
+    });
+
+    importCartBtn.addEventListener('click', ()=> importFileInput.click());
+    importFileInput.addEventListener('change', (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev)=> {
+        try{
+          const data = JSON.parse(ev.target.result);
+          if(typeof data === 'object'){
+            cart = data;
+            saveState();
+            renderCart();
+            showToast('Cart imported', { type:'success' });
+            // update badges on cards
+            Object.keys(cart).forEach(id => updateBadge(id));
+          } else throw new Error('Invalid format');
+        }catch(err){
+          showToast('Import failed: invalid JSON', { type:'warn' });
+        }
+      };
+      reader.readAsText(file);
+      importFileInput.value = '';
+    });
+
+    /* ======================
+       Coupon system (demo)
+       ====================== */
+    const couponInput = document.getElementById('couponInput');
+    const applyCouponBtn = document.getElementById('applyCoupon');
+    const applyCouponPanelBtn = document.getElementById('applyCouponBtn');
+    applyCouponBtn.addEventListener('click', applyCoupon);
+    applyCouponPanelBtn.addEventListener('click', ()=>{
+      const code = prompt('Enter coupon code (try SAVE10 or DEMO20):');
+      if(code) { couponInput.value = code; applyCoupon(); }
+    });
+
+    function applyCoupon(){
+      const code = (couponInput.value || '').trim().toUpperCase();
+      if(!code){ coupon = null; renderCart(); showToast('Coupon cleared', { type:'warn' }); return; }
+      // demo codes
+      const known = { 'SAVE10':10, 'DEMO20':20, 'HALF50':50 };
+      if(known[code]){
+        coupon = { code, discountPercent: known[code] };
+        showToast(`Coupon ${code} applied (${known[code]}% off)`, { type:'success' });
+      } else {
+        coupon = null;
+        showToast('Invalid coupon', { type:'warn' });
+      }
+      renderCart();
+    }
+
+    /* ======================
+       Save for later (simple persistence)
+       ====================== */
+    document.getElementById('saveForLaterBtn').addEventListener('click', ()=>{
+      const saved = { cart, wish, timestamp: new Date().toISOString() };
+      localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+      showToast('Saved for later', { type:'success' });
+    });
+
+    /* ======================
+       Bulk add / Shuffle
+       ====================== */
+    document.getElementById('bulkAddBtn').addEventListener('click', ()=>{
+      // add top 5 popular items
+      const top = catalog.slice().sort((a,b)=>b.popularity - a.popularity).slice(0,5);
+      top.forEach(item => addToCart(item, document.querySelector(`.nft[data-id="${item.id}"] .thumb img`) || document.querySelector(`.nft[data-id="${item.id}"] .thumb video`)));
+      showToast('Top 5 added', { type:'success' });
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', ()=>{
+      catalog = catalog.sort(()=>Math.random()-0.5);
+      applyFilters();
+      showToast('Catalog shuffled', { type:'success' });
+    });
+
+    /* ======================
+       Clear cart (UI control)
+       ====================== */
+    document.getElementById('clearCartBtn').addEventListener('click', ()=>{
+      if(confirm('Are you sure you want to clear the cart?')) clearCart();
+    });
+
+    /* ======================
+       Save / Load initial state
+       ====================== */
+    loadState();
+
+    /* ======================
+       Keyboard shortcuts
+       ====================== */
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'k' || e.key === 'K'){ searchInputEl.focus(); }
+      if(e.key === 'c' || e.key === 'C'){ toggleCart(); }
+      if(e.key === 'w' || e.key === 'W'){ toggleWishlistPanel(); }
+      if(e.key === '?'){ alert('Shortcuts:\nK - focus search\nC - toggle cart\nW - toggle wishlist\n?/help - show help'); }
+    });
+
+    function toggleCart(){ const open = cartSidebar.classList.contains('open'); cartSidebar.classList.toggle('open', !open); cartSidebar.setAttribute('aria-hidden', open.toString()); }
+    function toggleWishlistPanel(){ alert('Wishlist: ' + (Object.keys(wish).length || '0') + ' items — demo only'); }
+
+    /* ======================
+       Checkout simulation
+       ====================== */
+    document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+      if(Object.keys(cart).length === 0){ showToast('Cart is empty', { type:'warn' }); return; }
+      showToast('Checkout started (demo) — processing...', { type:'success', duration: 2000 });
+      setTimeout(()=> {
+        showToast('Payment simulated — order placed (demo)', { type:'success' });
+        cart = {}; saveState(); renderCart();
+        document.querySelectorAll('.mini-count').forEach(b=> b.textContent='0');
+      }, 1400);
+    });
+
+    /* ======================
+       Theme toggle (simple)
+       ====================== */
+    document.getElementById('toggleThemeBtn').addEventListener('click', ()=>{
+      // Simple invert: toggle CSS variables (demo)
+      const body = document.body;
+      if(body.dataset.theme === 'light'){
+        body.dataset.theme = 'dark';
+        body.style.background = 'linear-gradient(180deg,#071018 0%, #021017 100%)';
+        document.getElementById('toggleThemeBtn').textContent = 'Dark';
+      } else {
+        body.dataset.theme = 'light';
+        body.style.background = 'linear-gradient(180deg,#f6f8fb 0%, #e9eef5 100%)';
+        document.getElementById('toggleThemeBtn').textContent = 'Light';
+      }
+    });
+
+    /* ======================
+       Lazy loading / infinite scroll
+       ====================== */
+    nftGridEl.addEventListener('scroll', ()=> {
+      // grid isn't scrollable itself on this layout; use window scroll to detect bottom
+    });
+    window.addEventListener('scroll', ()=>{
+      const bottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 200;
+      if(bottom && currentPage * pageSize < currentFiltered.length){
+        // load next page
+        loadNextPage();
+      }
+    });
+
+    /* ======================
+       Initial render
+       ====================== */
+    renderCreators();
+    applyFilters();
+    renderCart();
+    renderWishlistUI();
+
+    /* ======================
+       Accessibility: close quick view & cart with Esc
+       ====================== */
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        hideQuickView();
+        cartSidebar.classList.remove('open');
+      }
+    });
+
+    /* ======================
+       Small UI hooks
+       ====================== */
+    document.getElementById('openCartBtn').addEventListener('click', ()=> { cartSidebar.classList.toggle('open'); cartSidebar.setAttribute('aria-hidden', (!cartSidebar.classList.contains('open')).toString()); });
+    document.getElementById('closeCartBtn').addEventListener('click', ()=> { cartSidebar.classList.remove('open'); cartSidebar.setAttribute('aria-hidden','true'); });
+
+    document.getElementById('getStarted').addEventListener('click', ()=> { alert('Get Started — demo only'); });
+    document.getElementById('viewAll').addEventListener('click', ()=> { window.scrollTo({ top: document.getElementById('trendingHeading').offsetTop - 80, behavior:'smooth' }); });
+
+    // Reset filters button earlier
+    document.getElementById('resetFilters').addEventListener('click', ()=> { searchInputEl.value=''; sortSelectEl.value='popular'; mediaSelectEl.value='all'; applyFilters(); });
+
+    // Export/import buttons already wired
+
+    /* ======================
+       Finish: ensure search focus hint (press K)
+       ====================== */
+    // Show small hint on load
+    setTimeout(()=> {
+      showToast('Tip: press K to focus search, C to open cart', { duration: 3500 });
+    }, 1000);
+
+  </script>
+</body>
+</html>
